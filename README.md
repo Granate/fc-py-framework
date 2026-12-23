@@ -26,13 +26,15 @@ https://toys.in.newtsin.space/api-docs/ These are some AWESOME docs on F-list AP
 * Download this repo.
 * Ensure you have python 3+
 * Run `pip install -r requirements.txt` within the base folder of the bot.
-* Fill out your information within bot_credentials.txt (Do not share it with others!)
+* Copy `bot_credentials.example.txt` to `bot_credentials.txt` and fill out your information in it. (Do not share it with others! `bot_credentials.txt` is in .gitignore so it never gets committed.)
 * * "username" should be your account username.
 * * "password" should be your account password.
 * * "bot_name" should be the character name of the bot.
 * * "bot_user_agent_name" should be something friendly that allows F-list staff to distinguish your bot. This is not seen publicly by any chat users.
 * * * It should be something like "[bot-name] For [bot-room]" or "[bot-name] Test bot for [Your character name]"
 * * "bot_version" should be something like "0.0.1" or "1.0.0" or "23.44.55"
+* * "room_code" (optional) is the channel code the bot joins after logging in, e.g. `"ADH-0123456789abcdef0123"`, or a list of codes. Leave it empty to not join any rooms.
+* * "owners" (optional) is a list of character names allowed to use owner-only commands like !status and !reload, e.g. `"owners": ["Your Character"]`
 * Run `python bot.py` and watch it login! The bot will respond to !help in its PMs!
 
 ## Development, Adding new Modules to your new bot!
@@ -40,10 +42,29 @@ https://toys.in.newtsin.space/api-docs/ These are some AWESOME docs on F-list AP
 By default, it comes with the following modules:
 * [chat_write_to_logfile.py](Modules/chat_write_to_logfile.py) (Logs all chat messages received within rooms to a folder in the base folder of the bot!)
 * [help_command.py](Modules/help_command.py) (A !help command that will list all commands currently loaded into the bot's memory IF AND ONLY IF the command has been specified to have help info within its module.)
-* [login_to_room.py](Modules/login_to_room.py) (A module that makes your bot login to your room upon login!)
+* [login_to_room.py](Modules/login_to_room.py) (A module that makes your bot join the room(s) set in "room_code" in bot_credentials.txt upon login, and sets its status message.)
 * [pin_responder.py](Modules/pin_responder.py) (A module that handles responses to F-list's PIN protocol, a protocol that makes sure your bot client is still online. This is required for the bot to function.)
 * [print_to_console.py](Modules/print_to_console.py) (A module that logs all chat commands to your console!)
 * [simple_echo_command.py](Modules/simple_echo_command.py) (A simple echo command which you can use by typing !echo [bla bla bla...] to the bot!)
+* [owner_commands.py](Modules/owner_commands.py) (Owner-only `!status` and `!reload` commands. `!status` shows uptime, running modules, and modules that crashed or failed to load. `!reload` reloads every file in Modules/ from disk without restarting the bot, so you can edit a module and try it right away. Only characters in "owners" can use them.)
+* [moderation_commands.py](Modules/moderation_commands.py) (Owner-only `!kick Name`, `!timeout Name minutes` and `!desc text`. The bot must be a channel op. Use them in the room, or by PM if the bot is only in one room.)
+* [automod.py](Modules/automod.py) (Flood protection, plus optional banned words and link blocking for your room(s). Never acts on owners, channel ops or the bot. Starts in dry-run mode: it only tells owners what it *would* do until you set `ENFORCE = True` and `!reload`. Settings are at the top of the file.)
+* [age_check.py](Modules/age_check.py) (Checks the Age field on the profile of everyone in your room(s) and everyone who joins. Clearly under 18 gets kicked; missing, vague or red-flag ages get sent to owners in one summary PM. Owners, ops and the bot are skipped. `!agecheck Name` checks one character on demand. Starts in dry-run mode like automod; set `ENFORCE = True` and `!reload` once you trust it. Looks up at most one profile every 2 seconds.)
+
+### Handy helpers for modules
+* `Bot.reply(msg, "text")` replies in the same place a PRI or MSG came from (PM or channel).
+* `Bot.is_owner(character_name)` checks if a character is listed in "owners".
+* `Bot.is_room(channel)` checks if a channel is one of your "room_code" rooms, and `Bot.is_channel_op(channel, name)` checks if someone is a channel op there.
+* Owner-only commands: check `Bot.is_owner(...)` in your handler, and set `OwnerCommands = ["!yourcommand"]` in your module so `!help` lists it for owners (and nobody else).
+
+## Running the tests
+
+```
+pip install -r requirements-dev.txt
+python -m pytest
+```
+
+The tests don't connect to F-list. A few checks in `tests/test_local_config.py` skip with a message if your copy of the bot isn't fully configured yet (credentials, room, owners).
 
 ## The `Message` object...
 This bot will pass objects that are used to parse F-list chat protocol and make them easy to handle. F-list chat protocol defines a server/client command as:

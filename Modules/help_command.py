@@ -8,18 +8,19 @@ def handler(msg_pipe):
     msg = msg_pipe.get()
     
     cmds = []
-    for item in Bot.dispatcher.threadpool:
+    owner_cmds = []
+    for item in list(Bot.dispatcher.threadpool):
         if item.isPublicFacingCommand:
             cmds.append(item.cmdname)
-    
-    json = {"message": "Currently loaded commands: [ %s ]" % ", ".join(cmds)}
-    
-    if msg.code == "PRI":
-        json["recipient"] = msg.json["character"]
-    else:
-        json["channel"] = msg.json["channel"]
-        
-    Bot.send_out(Bot.Message(code=msg.code, json=json))
+        owner_cmds.extend(item.owner_commands)
+
+    text = "Currently loaded commands: [ %s ]" % ", ".join(cmds)
+
+    # Owner-only commands are only listed for owners.
+    if owner_cmds and Bot.is_owner(msg.json["character"]):
+        text += "\nOwner only: [ %s ]" % ", ".join(owner_cmds)
+
+    Bot.reply(msg, text)
     
     
 def predicate(msg):
