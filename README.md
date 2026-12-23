@@ -192,3 +192,9 @@ No, `!reload` is enough. You only need to restart after changing `bot.py` or `bo
 
 **How do I stop a module from inside itself?**
 Call `exit()` in its handler. Only that module stops; the rest of the bot carries on.
+
+## AI disclosure
+
+Much of the work in this fork was written with the help of an AI assistant (Claude, by Anthropic), directed and reviewed by the maintainer. That includes the moderation, automod, and age-check modules, the owner commands, the bug fixes, the test suite, and this README. The original framework was written before these changes and isn't covered by this note.
+
+The changes have been checked with the included tests and tried out in a live test room, but AI-written code can still contain mistakes. Please review it yourself before relying on it, especially the modules that kick or time out people. That's why they start in dry-run mode.
